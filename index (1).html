@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BFA — Brand Forge Agency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+============================================================ */
+:root {
+  --blue: #1A3BCC;
+  --blue-dark: #0f2494;
+  --blue-light: #2a4ee0;
+  --blue-glow: rgba(26,59,204,0.35);
+  --gold: #C9A84C;
+  --gold-light: #e2c06a;
+  --gold-glow: rgba(201,168,76,0.3);
+  --dark: #06091a;
+  --dark-2: #0d1230;
+  --dark-3: #111830;
+  --white: #ffffff;
+  --white-90: rgba(255,255,255,0.9);
+  --white-60: rgba(255,255,255,0.6);
+  --white-20: rgba(255,255,255,0.08);
+  --white-10: rgba(255,255,255,0.05);
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.12);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 24px;
+  --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-blue: 0 0 40px rgba(26,59,204,0.2);
+  --shadow-gold: 0 0 30px rgba(201,168,76,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--dark);
+  color: var(--white);
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+img { max-width: 100%; display: block; }
+button { font-family: var(--font-body); cursor: none; border: none; outline: none; }
+input, textarea, select { font-family: var(--font-body); outline: none; }
+
+/* ============================================================
+   CUSTOM CURSOR
+============================================================ */
+#cursor-dot {
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(201,168,76,0.5);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.12s ease, width 0.3s, height 0.3s, border-color 0.3s;
+}
+body:hover #cursor-dot { opacity: 1; }
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--dark-2); }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+/* ============================================================
+   NOISE TEXTURE OVERLAY
+============================================================ */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* ============================================================
+   PAGE SYSTEM
+============================================================ */
+.page { display: none; min-height: 100vh; position: relative; z-index: 2; }
+.page.active { display: block; animation: pageIn 0.5s ease forwards; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 0 5%;
+  height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: var(--transition);
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(6,9,26,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom-color: var(--glass-border);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links {
+  display: flex; gap: 2.5rem; align-items: center;
+}
+.nav-links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--white-60);
+  transition: var(--transition);
+  position: relative;
+}
+.nav-links a:hover, .nav-links a.active-link { color: var(--white); }
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover::after, .nav-links a.active-link::after { width: 100%; }
+
+.btn-nav {
+  background: var(--gold);
+  color: var(--dark);
+  padding: 0.5rem 1.25rem;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.btn-nav:hover {
+  background: var(--gold-light);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px var(--gold-glow);
+}
+.hamburger {
+  display: none;
+  flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 4px;
+}
+.hamburger span {
+  width: 24px; height: 2px;
+  background: var(--white);
+  border-radius: 2px;
+  transition: var(--transition);
+  display: block;
+}
+.mobile-menu {
+  display: none;
+  position: fixed; top: 72px; left: 0; right: 0;
+  background: rgba(6,9,26,0.98);
+  backdrop-filter: blur(20px);
+  padding: 2rem 5%;
+  border-bottom: 1px solid var(--glass-border);
+  z-index: 999;
+  flex-direction: column; gap: 1.5rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-size: 1.1rem; font-weight: 500;
+  color: var(--white-60);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--white-10);
+  transition: var(--transition);
+}
+.mobile-menu a:hover { color: var(--white); }
+.mobile-menu .btn-nav { text-align: center; margin-top: 0.5rem; }
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--blue);
+  color: var(--white);
+  padding: 0.875rem 2rem;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+  white-space: nowrap;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.08) 100%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-primary:hover {
+  background: var(--blue-light);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px var(--blue-glow);
+}
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-gold {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--gold);
+  color: var(--dark);
+  padding: 0.875rem 2rem;
+  border-radius: 100px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: var(--transition);
+}
+.btn-gold:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px var(--gold-glow);
+}
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: transparent;
+  color: var(--white);
+  padding: 0.875rem 2rem;
+  border-radius: 100px;
+  border: 1.5px solid var(--glass-border);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: var(--transition);
+}
+.btn-outline:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   SECTION UTILITIES
+============================================================ */
+section { padding: 6rem 5%; }
+.section-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--white-10);
+  border: 1px solid var(--glass-border);
+  border-radius: 100px;
+  padding: 0.35rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.25rem;
+}
+.section-tag::before {
+  content: ''; width: 6px; height: 6px;
+  background: var(--gold); border-radius: 50%;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.1; }
+.headline-xl {
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.0;
+}
+.headline-lg {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.headline-md {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.text-gold { color: var(--gold); }
+.text-blue { color: var(--blue-light); }
+.text-muted { color: var(--white-60); }
+.center { text-align: center; }
+.divider {
+  width: 60px; height: 3px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  border-radius: 2px;
+  margin: 1.5rem 0;
+}
+.divider.center { margin: 1.5rem auto; }
+
+/* ============================================================
+   GLASS CARD
+============================================================ */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(12px);
+  transition: var(--transition);
+}
+.glass-card:hover {
+  border-color: rgba(201,168,76,0.25);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3), var(--shadow-gold);
+}
+
+/* ============================================================
+   REVEAL ANIMATION
+============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ============================================================
+   HOME PAGE — HERO
+============================================================ */
+#page-home { background: var(--dark); }
+
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  position: relative;
+  padding: 8rem 5% 6rem;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: 
+    radial-gradient(ellipse 60% 60% at 70% 50%, rgba(26,59,204,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,168,76,0.08) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 80% at center, black 30%, transparent 70%);
+}
+
+/* Floating shapes */
+.shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+  animation: float 6s ease-in-out infinite;
+}
+.shape-1 {
+  width: 300px; height: 300px;
+  border: 1px solid rgba(26,59,204,0.3);
+  top: 15%; right: 8%;
+  animation-duration: 8s;
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+.shape-2 {
+  width: 180px; height: 180px;
+  border: 1px solid rgba(201,168,76,0.25);
+  top: 55%; right: 18%;
+  animation-duration: 6s;
+  animation-delay: -2s;
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+}
+.shape-3 {
+  width: 120px; height: 120px;
+  background: rgba(26,59,204,0.08);
+  border: 1px solid rgba(26,59,204,0.2);
+  top: 25%; right: 30%;
+  animation-duration: 7s;
+  animation-delay: -4s;
+  border-radius: 50%;
+}
+.shape-4 {
+  width: 60px; height: 60px;
+  background: rgba(201,168,76,0.12);
+  bottom: 30%; right: 12%;
+  animation-duration: 5s;
+  animation-delay: -1s;
+  border-radius: 30%;
+  transform: rotate(45deg);
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-18px) rotate(5deg); }
+  66% { transform: translateY(-8px) rotate(-3deg); }
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 720px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 100px;
+  padding: 0.4rem 1.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: fadeSlideUp 0.8s ease forwards;
+}
+.hero-badge-dot {
+  width: 7px; height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+.hero h1 {
+  animation: fadeSlideUp 0.8s ease 0.1s forwards;
+  opacity: 0;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+
+.hero-sub {
+  font-size: 1.15rem;
+  color: var(--white-60);
+  max-width: 520px;
+  margin: 1.5rem 0 2.5rem;
+  line-height: 1.7;
+  animation: fadeSlideUp 0.8s ease 0.2s forwards;
+  opacity: 0;
+}
+.hero-actions {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  animation: fadeSlideUp 0.8s ease 0.3s forwards;
+  opacity: 0;
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-stats {
+  display: flex; gap: 3rem;
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--glass-border);
+  animation: fadeSlideUp 0.8s ease 0.4s forwards;
+  opacity: 0;
+  flex-wrap: wrap;
+}
+.stat-item .stat-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--white);
+}
+.stat-item .stat-num span { color: var(--gold); }
+.stat-item .stat-label { font-size: 0.82rem; color: var(--white-60); margin-top: 0.2rem; }
+
+/* ============================================================
+   HOME — SERVICES
+============================================================ */
+.services-section {
+  background: linear-gradient(180deg, var(--dark) 0%, var(--dark-2) 100%);
+}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.service-card {
+  padding: 2.5rem 2rem;
+  position: relative; overflow: hidden;
+}
+.service-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.service-card:hover::before { transform: scaleX(1); }
+.service-icon {
+  width: 52px; height: 52px;
+  background: var(--white-10);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  transition: var(--transition);
+}
+.service-card:hover .service-icon {
+  background: rgba(26,59,204,0.2);
+  transform: scale(1.1);
+}
+.service-card h3 {
+  font-size: 1.1rem; font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.service-card p { font-size: 0.9rem; color: var(--white-60); line-height: 1.6; }
+
+/* ============================================================
+   HOME — SOCIAL PROOF
+============================================================ */
+.proof-section { background: var(--dark-2); }
+.proof-strip {
+  display: flex; gap: 2rem;
+  flex-wrap: wrap; justify-content: center;
+  margin-top: 3rem;
+}
+.proof-badge {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  min-width: 160px;
+}
+.proof-badge .num {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.proof-badge .label { font-size: 0.82rem; color: var(--white-60); margin-top: 0.25rem; }
+
+.testimonials-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.testi-card {
+  padding: 2rem;
+}
+.testi-card .stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 1rem; }
+.testi-card p { font-size: 0.92rem; color: var(--white-60); line-height: 1.7; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+.testi-avatar {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--blue), var(--gold));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem;
+}
+.testi-name { font-weight: 600; font-size: 0.9rem; }
+.testi-role { font-size: 0.78rem; color: var(--white-60); }
+
+/* ============================================================
+   HOME — CTA SECTION
+============================================================ */
+.cta-section {
+  background: linear-gradient(135deg, var(--dark-2) 0%, var(--dark-3) 100%);
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(26,59,204,0.15) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.cta-inner {
+  position: relative; z-index: 1;
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.cta-inner h2 { margin-bottom: 1rem; }
+.cta-inner p { color: var(--white-60); font-size: 1.05rem; margin-bottom: 2.5rem; }
+.cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================
+   ABOUT PAGE
+============================================================ */
+#page-about { background: var(--dark); }
+.about-hero {
+  padding: 10rem 5% 5rem;
+  position: relative;
+}
+.about-hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse 50% 70% at 50% 0%, rgba(26,59,204,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.about-hero-content { max-width: 800px; }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  padding: 4rem 5%;
+}
+.about-visual {
+  position: relative;
+  height: 400px;
+}
+.about-visual-inner {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, rgba(26,59,204,0.15), rgba(201,168,76,0.08));
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.about-logo-large {
+  font-family: var(--font-display);
+  font-size: 6rem;
+  font-weight: 800;
+  color: rgba(255,255,255,0.06);
+  letter-spacing: -0.05em;
+  user-select: none;
+}
+.about-visual-badge {
+  position: absolute; bottom: 2rem; right: 2rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  backdrop-filter: blur(12px);
+}
+.about-visual-badge .badge-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.about-visual-badge .badge-label { font-size: 0.78rem; color: var(--white-60); }
+
+.diff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.diff-card {
+  padding: 2rem;
+  text-align: center;
+}
+.diff-card .diff-icon { font-size: 2rem; margin-bottom: 1rem; }
+.diff-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+.diff-card p { font-size: 0.87rem; color: var(--white-60); }
+.mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+.mv-card { padding: 2.5rem; }
+.mv-card h3 { font-size: 1rem; font-weight: 700; color: var(--gold); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.mv-card p { color: var(--white-60); font-size: 0.95rem; line-height: 1.7; }
+
+/* ============================================================
+   HOW IT WORKS PAGE
+============================================================ */
+#page-how { background: var(--dark); }
+.how-hero { padding: 10rem 5% 5rem; }
+.steps-section { padding: 3rem 5% 6rem; }
+.steps-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  position: relative;
+  margin-top: 4rem;
+}
+.steps-container::before {
+  content: '';
+  position: absolute;
+  top: 52px; left: 12.5%; right: 12.5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--blue), var(--gold), var(--blue), transparent);
+}
+.step-item { text-align: center; padding: 0 1.5rem; }
+.step-num {
+  width: 56px; height: 56px;
+  background: var(--dark-2);
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.2rem; font-weight: 800;
+  color: var(--blue-light);
+  margin: 0 auto 1.5rem;
+  position: relative; z-index: 1;
+  transition: var(--transition);
+}
+.step-item:hover .step-num {
+  background: var(--blue);
+  color: var(--white);
+  border-color: var(--gold);
+  box-shadow: 0 0 30px var(--blue-glow);
+  transform: scale(1.1);
+}
+.step-item h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; }
+.step-item p { font-size: 0.88rem; color: var(--white-60); line-height: 1.6; }
+
+/* ============================================================
+   PLANS PAGE
+============================================================ */
+#page-plans { background: var(--dark); }
+.plans-hero { padding: 10rem 5% 3rem; text-align: center; }
+.plans-section { padding: 2rem 5% 6rem; }
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: start;
+}
+.plan-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  transition: var(--transition);
+  position: relative;
+}
+.plan-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+}
+.plan-card.featured {
+  border-color: rgba(201,168,76,0.4);
+  background: linear-gradient(180deg, rgba(26,59,204,0.12) 0%, rgba(6,9,26,0.5) 100%);
+  transform: translateY(-12px);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 60px rgba(201,168,76,0.1);
+}
+.plan-card.featured:hover { transform: translateY(-18px); }
+.plan-badge {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: var(--gold);
+  color: var(--dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.plan-header { padding: 2.5rem 2rem 2rem; border-bottom: 1px solid var(--glass-border); }
+.plan-tier {
+  font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.5rem;
+}
+.plan-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; }
+.plan-price-wrap { display: flex; align-items: baseline; gap: 0.25rem; margin: 1.5rem 0 1rem; }
+.plan-currency { font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+.plan-price {
+  font-family: var(--font-display);
+  font-size: 2.6rem; font-weight: 800;
+  color: var(--white);
+  letter-spacing: -0.03em;
+}
+.plan-period { font-size: 0.85rem; color: var(--white-60); }
+.plan-tagline { font-size: 0.87rem; color: var(--white-60); line-height: 1.5; }
+.plan-body { padding: 2rem; }
+.plan-focus {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.focus-pill {
+  background: rgba(26,59,204,0.2);
+  border: 1px solid rgba(26,59,204,0.3);
+  border-radius: 100px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.75rem; font-weight: 500;
+  color: var(--blue-light);
+}
+.plan-engine { margin-bottom: 1.5rem; }
+.engine-title {
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--gold); margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.engine-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--gold-glow), transparent);
+}
+.plan-features { display: flex; flex-direction: column; gap: 0.5rem; }
+.plan-feature {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  font-size: 0.88rem; color: var(--white-60);
+  line-height: 1.4;
+}
+.plan-feature::before {
+  content: '✓';
+  width: 18px; height: 18px;
+  background: rgba(26,59,204,0.25);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; color: var(--blue-light);
+  flex-shrink: 0; margin-top: 1px;
+}
+.plan-bonus {
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  font-size: 0.87rem;
+  color: var(--gold-light);
+  margin: 1.5rem 0;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.plan-bonus::before { content: '🎁'; font-size: 0.9rem; }
+.plan-cta {
+  width: 100%;
+  padding: 1rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  text-align: center;
+}
+.plan-cta-primary {
+  background: var(--blue);
+  color: var(--white);
+  border: 2px solid transparent;
+}
+.plan-cta-primary:hover {
+  background: var(--blue-light);
+  box-shadow: 0 8px 30px var(--blue-glow);
+  transform: translateY(-2px);
+}
+.plan-cta-featured {
+  background: var(--gold);
+  color: var(--dark);
+  border: 2px solid transparent;
+}
+.plan-cta-featured:hover {
+  background: var(--gold-light);
+  box-shadow: 0 8px 30px var(--gold-glow);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   CHECKOUT PAGE
+============================================================ */
+#page-checkout { background: var(--dark); }
+.checkout-wrap {
+  padding: 9rem 5% 5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.checkout-back {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  color: var(--white-60); font-size: 0.9rem;
+  margin-bottom: 2rem;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.checkout-back:hover { color: var(--gold); }
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+.checkout-summary {
+  position: sticky; top: 100px;
+}
+.summary-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  backdrop-filter: blur(12px);
+}
+.summary-plan-name { font-size: 1.3rem; font-weight: 700; margin: 0.5rem 0; }
+.summary-price {
+  font-family: var(--font-display);
+  font-size: 2.5rem; font-weight: 800;
+  color: var(--gold);
+  letter-spacing: -0.03em;
+  margin: 1.5rem 0;
+}
+.summary-price span { font-size: 1rem; color: var(--white-60); font-family: var(--font-body); font-weight: 400; }
+.summary-features { margin-top: 1.5rem; }
+.summary-engine-title {
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--gold); margin: 1.25rem 0 0.75rem;
+}
+.summary-feature {
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  font-size: 0.87rem; color: var(--white-60);
+  margin-bottom: 0.4rem; line-height: 1.4;
+}
+.summary-feature::before {
+  content: '✓';
+  color: var(--blue-light); flex-shrink: 0;
+}
+.trust-badge {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: rgba(201,168,76,0.06);
+  border: 1px solid rgba(201,168,76,0.15);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-top: 2rem;
+  font-size: 0.85rem; color: var(--white-60);
+}
+.trust-badge .lock { font-size: 1.2rem; }
+
+/* Checkout form */
+.checkout-form-wrap {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  backdrop-filter: blur(12px);
+}
+.form-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem; }
+.form-sub { font-size: 0.9rem; color: var(--white-60); margin-bottom: 2rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.form-group { margin-bottom: 1.25rem; }
+.form-group label {
+  display: block; font-size: 0.82rem; font-weight: 600;
+  color: var(--white-60); margin-bottom: 0.5rem;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 0.875rem 1rem;
+  color: var(--white);
+  font-size: 0.95rem;
+  transition: var(--transition);
+  appearance: none;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--blue);
+  background: rgba(26,59,204,0.08);
+  box-shadow: 0 0 0 3px rgba(26,59,204,0.15);
+}
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-group select option { background: var(--dark-2); color: var(--white); }
+
+.payment-toggle { margin: 1.5rem 0 2rem; }
+.payment-toggle h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem; color: var(--white-60); text-transform: uppercase; letter-spacing: 0.05em; }
+.toggle-options { display: flex; flex-direction: column; gap: 0.75rem; }
+.toggle-option {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.toggle-option:hover { border-color: var(--blue); }
+.toggle-option.selected {
+  border-color: var(--blue);
+  background: rgba(26,59,204,0.1);
+}
+.toggle-option input { display: none; }
+.radio-visual {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--glass-border);
+  transition: var(--transition);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.toggle-option.selected .radio-visual {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+.toggle-option.selected .radio-visual::after {
+  content: '';
+  width: 6px; height: 6px;
+  background: white; border-radius: 50%;
+}
+.toggle-label-main { font-size: 0.92rem; font-weight: 600; }
+.toggle-label-sub { font-size: 0.78rem; color: var(--white-60); }
+
+.btn-pay {
+  width: 100%;
+  padding: 1.1rem;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+  color: var(--white);
+  border-radius: var(--radius);
+  font-size: 1rem; font-weight: 700;
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  margin-top: 1rem;
+}
+.btn-pay:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px var(--blue-glow);
+}
+.btn-pay:active { transform: translateY(0); }
+
+/* ============================================================
+   SUCCESS SCREEN
+============================================================ */
+.success-screen {
+  display: none;
+  min-height: 100vh;
+  background: var(--dark);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 5%;
+  flex-direction: column;
+}
+.success-screen.show { display: flex; }
+.success-icon {
+  width: 90px; height: 90px;
+  background: rgba(26,59,204,0.15);
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+  margin: 0 auto 2rem;
+  animation: successPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes successPop {
+  from { transform: scale(0) rotate(-180deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.success-screen h2 { margin-bottom: 1rem; }
+.success-screen p { color: var(--white-60); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; }
+
+/* ============================================================
+   PARTNERSHIP PAGE
+============================================================ */
+#page-partnership { background: var(--dark); }
+.partner-hero {
+  padding: 10rem 5% 5rem;
+  text-align: center;
+  position: relative;
+}
+.partner-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+.how-partner-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+  position: relative;
+}
+.how-partner-grid::before {
+  content: '';
+  position: absolute;
+  top: 36px; left: 12.5%; right: 12.5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.partner-step {
+  text-align: center;
+  padding: 1.5rem;
+}
+.partner-step-icon {
+  width: 72px; height: 72px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  margin: 0 auto 1.5rem;
+  position: relative; z-index: 1;
+  transition: var(--transition);
+}
+.partner-step:hover .partner-step-icon {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.1);
+  transform: scale(1.1);
+}
+.partner-step h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; }
+.partner-step p { font-size: 0.85rem; color: var(--white-60); }
+.commission-table-wrap { overflow-x: auto; margin-top: 3rem; }
+.commission-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.commission-table th {
+  background: rgba(26,59,204,0.15);
+  padding: 1rem 1.5rem;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--white-60);
+  border-bottom: 1px solid var(--glass-border);
+}
+.commission-table th:last-child { color: var(--gold); }
+.commission-table td {
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--white-60);
+}
+.commission-table td:first-child { color: var(--white); font-weight: 600; }
+.commission-table td:last-child { color: var(--gold); font-weight: 700; }
+.commission-table tr:hover td { background: rgba(255,255,255,0.03); }
+.example-box {
+  background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(26,59,204,0.08));
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.example-box .quote-mark { font-size: 3rem; color: var(--gold); opacity: 0.4; line-height: 1; }
+.example-box p { font-size: 1.05rem; color: var(--white-90); line-height: 1.7; font-style: italic; }
+.example-box strong { color: var(--gold); font-style: normal; }
+
+.partner-form-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 3rem;
+  backdrop-filter: blur(12px);
+}
+
+/* ============================================================
+   CONTACT PAGE
+============================================================ */
+#page-contact { background: var(--dark); }
+.contact-hero { padding: 10rem 5% 4rem; }
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 4rem;
+  padding: 2rem 5% 6rem;
+  align-items: start;
+}
+.contact-info h3 { font-size: 1.3rem; margin-bottom: 1.5rem; }
+.contact-item {
+  display: flex; align-items: flex-start; gap: 1rem;
+  margin-bottom: 2rem;
+}
+.contact-icon {
+  width: 44px; height: 44px;
+  background: rgba(26,59,204,0.15);
+  border: 1px solid rgba(26,59,204,0.3);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.contact-item-label { font-size: 0.78rem; color: var(--white-60); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+.contact-item-value { font-size: 0.95rem; font-weight: 500; }
+.social-row { display: flex; gap: 0.75rem; margin-top: 2rem; }
+.social-btn {
+  width: 44px; height: 44px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.social-btn:hover { border-color: var(--gold); transform: translateY(-2px); }
+.contact-form-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  backdrop-filter: blur(12px);
+}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer {
+  background: var(--dark-2);
+  border-top: 1px solid var(--glass-border);
+  padding: 4rem 5% 2rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: 2rem;
+}
+.footer-brand .nav-logo { margin-bottom: 1rem; display: block; }
+.footer-brand p { font-size: 0.88rem; color: var(--white-60); line-height: 1.6; max-width: 260px; }
+.footer-col h4 { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--white-60); margin-bottom: 1.25rem; }
+.footer-col a { display: block; font-size: 0.9rem; color: var(--white-60); margin-bottom: 0.75rem; transition: color 0.2s; }
+.footer-col a:hover { color: var(--gold); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-bottom p { font-size: 0.82rem; color: rgba(255,255,255,0.35); }
+.footer-bottom span { color: var(--gold); }
+
+/* ============================================================
+   TOAST NOTIFICATION
+============================================================ */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: var(--dark-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.9rem;
+  z-index: 9999;
+  transform: translateX(120%);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.toast.show { transform: translateX(0); }
+.toast.success { border-color: rgba(26,204,100,0.4); }
+.toast.error { border-color: rgba(204,50,50,0.4); }
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 1024px) {
+  .plans-grid { grid-template-columns: 1fr; max-width: 480px; }
+  .plan-card.featured { transform: none; }
+  .plan-card.featured:hover { transform: translateY(-6px); }
+  .steps-container { grid-template-columns: 1fr 1fr; }
+  .steps-container::before { display: none; }
+  .how-partner-grid { grid-template-columns: 1fr 1fr; }
+  .how-partner-grid::before { display: none; }
+  .checkout-grid { grid-template-columns: 1fr; }
+  .checkout-summary { position: static; }
+  .about-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .diff-grid { grid-template-columns: 1fr 1fr; }
+  .mv-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  section { padding: 4rem 5%; }
+  .nav-links { display: none; }
+  .btn-nav.desktop { display: none; }
+  .hamburger { display: flex; }
+  .hero { padding: 7rem 5% 4rem; }
+  .hero-stats { gap: 2rem; }
+  .steps-container { grid-template-columns: 1fr; }
+  .how-partner-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .diff-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .about-hero, .plans-hero, .how-hero, .contact-hero, .partner-hero { padding-top: 8rem; }
+}
+@media (max-width: 480px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn-primary, .hero-actions .btn-outline { width: 100%; justify-content: center; }
+  .how-partner-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg">Success</span>
+</div>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="goTo('home')">BF<span>A</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="goTo('home');return false;" data-page="home">Home</a></li>
+    <li><a href="#" onclick="goTo('about');return false;" data-page="about">About</a></li>
+    <li><a href="#" onclick="goTo('how');return false;" data-page="how">How It Works</a></li>
+    <li><a href="#" onclick="goTo('plans');return false;" data-page="plans">Our Plans</a></li>
+    <li><a href="#" onclick="goTo('contact');return false;" data-page="contact">Contact</a></li>
+  </ul>
+  <a href="#" class="btn-nav desktop" onclick="goTo('partnership');return false;">Work With Us</a>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="goTo('home');toggleMobile();return false;">Home</a>
+  <a href="#" onclick="goTo('about');toggleMobile();return false;">About</a>
+  <a href="#" onclick="goTo('how');toggleMobile();return false;">How It Works</a>
+  <a href="#" onclick="goTo('plans');toggleMobile();return false;">Our Plans</a>
+  <a href="#" onclick="goTo('contact');toggleMobile();return false;">Contact</a>
+  <a href="#" class="btn-nav" onclick="goTo('partnership');toggleMobile();return false;">Work With Us</a>
+</div>
+
+<!-- ============================================================
+     HOME PAGE
+============================================================ -->
+<div id="page-home" class="page active">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Africa's Growth Systems Agency
+      </div>
+      <h1 class="headline-xl">
+        We Build, Scale<br>&amp; <em>Automate</em><br>Your Brand Growth
+      </h1>
+      <p class="hero-sub">BFA helps businesses grow through strategic branding, marketing, and automation. We don't manage pages — we install marketing systems.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="goTo('plans')">
+          View Plans <span>→</span>
+        </button>
+        <button class="btn-outline" onclick="goTo('how')">
+          How It Works
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num"><span class="counter" data-target="50">0</span><span>+</span></div>
+          <div class="stat-label">Brands Scaled</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span class="counter" data-target="3">0</span></div>
+          <div class="stat-label">Growth Systems</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span class="counter" data-target="98">0</span><span>%</span></div>
+          <div class="stat-label">Client Retention</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="services-section">
+    <div class="section-tag">What We Do</div>
+    <h2 class="headline-lg reveal">Our Core Services</h2>
+    <div class="divider"></div>
+    <div class="services-grid">
+      <div class="glass-card service-card reveal reveal-delay-1">
+        <div class="service-icon">🎨</div>
+        <h3>Branding</h3>
+        <p>We forge identities that command attention. Visual language, messaging, and positioning that makes your brand unforgettable.</p>
+      </div>
+      <div class="glass-card service-card reveal reveal-delay-2">
+        <div class="service-icon">📣</div>
+        <h3>Marketing</h3>
+        <p>Systematic, data-driven campaigns that attract your ideal audience and build the trust that converts followers into buyers.</p>
+      </div>
+      <div class="glass-card service-card reveal reveal-delay-3">
+        <div class="service-icon">📊</div>
+        <h3>Advertising</h3>
+        <p>High-ROI paid media strategies across Meta and digital platforms. We make every naira spent work harder for your business.</p>
+      </div>
+      <div class="glass-card service-card reveal reveal-delay-4">
+        <div class="service-icon">⚙️</div>
+        <h3>Optimization</h3>
+        <p>Continuous performance analysis, A/B testing, and funnel refinement to maximize your conversion rates month over month.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Proof -->
+  <section class="proof-section">
+    <div class="section-tag">Results</div>
+    <h2 class="headline-lg reveal center">Built on Results</h2>
+    <div class="divider center"></div>
+    <div class="proof-strip">
+      <div class="glass-card proof-badge reveal reveal-delay-1">
+        <div class="num"><span class="counter" data-target="50">0</span>+</div>
+        <div class="label">Brands Grown</div>
+      </div>
+      <div class="glass-card proof-badge reveal reveal-delay-2">
+        <div class="num">₦<span class="counter" data-target="500">0</span>M+</div>
+        <div class="label">Revenue Generated</div>
+      </div>
+      <div class="glass-card proof-badge reveal reveal-delay-3">
+        <div class="num"><span class="counter" data-target="3">0</span></div>
+        <div class="label">Growth Systems</div>
+      </div>
+      <div class="glass-card proof-badge reveal reveal-delay-4">
+        <div class="num"><span class="counter" data-target="24">0</span>h</div>
+        <div class="label">Onboarding Time</div>
+      </div>
+    </div>
+    <div class="testimonials-row" style="margin-top: 3rem;">
+      <div class="glass-card testi-card reveal reveal-delay-1">
+        <div class="stars">★★★★★</div>
+        <p>"BFA didn't just run our ads — they installed a complete system. In 3 months we went from 5 leads/week to 40+. The ROI speaks for itself."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AC</div>
+          <div>
+            <div class="testi-name">Adaeze C.</div>
+            <div class="testi-role">CEO, StyleHaus Lagos</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testi-card reveal reveal-delay-2">
+        <p>"The Gold plan transformed our business. We now have automated DM funnels, daily content, and a website that actually converts. Worth every kobo."</p>
+        <div class="stars">★★★★★</div>
+        <div class="testi-author">
+          <div class="testi-avatar">EO</div>
+          <div>
+            <div class="testi-name">Emeka O.</div>
+            <div class="testi-role">Founder, FitLife NG</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testi-card reveal reveal-delay-3">
+        <div class="stars">★★★★★</div>
+        <p>"Professional, systematic, and results-obsessed. BFA rebuilt our entire online presence in month one and we haven't looked back since."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">TM</div>
+          <div>
+            <div class="testi-name">Tola M.</div>
+            <div class="testi-role">Director, Meridian Properties</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-inner reveal">
+      <div class="section-tag" style="margin: 0 auto 1.5rem;">Ready to Scale?</div>
+      <h2 class="headline-lg">Start Your Growth Journey Today</h2>
+      <p>Join 50+ businesses that have installed BFA's proven growth systems. Pick a plan and let's get to work.</p>
+      <div class="cta-actions">
+        <button class="btn-gold" onclick="goTo('plans')">View Plans →</button>
+        <button class="btn-outline" onclick="goTo('contact')">Talk to Us</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">BF<span>A</span></div>
+        <p>We build, scale, and automate brand growth through structured marketing systems that deliver real results.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <a href="#" onclick="goTo('home');return false;">Home</a>
+        <a href="#" onclick="goTo('about');return false;">About</a>
+        <a href="#" onclick="goTo('how');return false;">How It Works</a>
+        <a href="#" onclick="goTo('plans');return false;">Our Plans</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#" onclick="goTo('contact');return false;">Contact</a>
+        <a href="#" onclick="goTo('partnership');return false;">Partner With Us</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="mailto:hello@brandforgeagency.com">hello@brandforgeagency.com</a>
+        <a href="tel:+2341234567890">+234 XXX XXX XXXX</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 <span>Brand Forge Agency</span>. All rights reserved.</p>
+      <p>Built for growth.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     ABOUT PAGE
+============================================================ -->
+<div id="page-about" class="page">
+  <div class="about-hero">
+    <div class="section-tag">Our Story</div>
+    <h1 class="headline-xl reveal">We Don't Manage<br>Pages. We Install<br><em class="text-gold">Systems.</em></h1>
+    <div class="divider"></div>
+    <p class="hero-sub reveal" style="max-width: 600px;">Brand Forge Agency was founded on one conviction: businesses deserve more than social media management. They deserve infrastructure that grows.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-visual-inner">
+        <div class="about-logo-large">BFA</div>
+        <div class="about-visual-badge">
+          <div class="badge-num">2020</div>
+          <div class="badge-label">Founded</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="section-tag">Who We Are</div>
+      <h2 class="headline-md" style="margin-bottom: 1.5rem;">Africa's Fastest-Growing<br>Marketing Systems Agency</h2>
+      <p style="color: var(--white-60); line-height: 1.8; margin-bottom: 1.5rem;">BFA is not a social media agency. We are a growth systems company. We design, build, and operate end-to-end marketing infrastructure for ambitious African businesses that want to attract, convert, and retain customers at scale.</p>
+      <p style="color: var(--white-60); line-height: 1.8;">Our team combines deep expertise in paid media, content strategy, funnel architecture, and brand positioning — delivering each as a unified, automated system rather than disconnected services.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="mv-grid" style="max-width: 900px; margin: 0 auto;">
+      <div class="glass-card mv-card reveal">
+        <h3>Our Mission</h3>
+        <p>To install scalable, automated growth systems for ambitious businesses — making enterprise-level marketing accessible to every brand ready to invest in real results.</p>
+      </div>
+      <div class="glass-card mv-card reveal reveal-delay-1">
+        <h3>Our Vision</h3>
+        <p>To become Africa's most results-driven digital growth agency — the first name businesses think of when they're serious about scaling beyond their current ceiling.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: var(--dark-2);">
+    <div class="center reveal">
+      <div class="section-tag" style="margin: 0 auto 1rem;">Our Edge</div>
+      <h2 class="headline-lg">What Makes BFA Different</h2>
+      <div class="divider center"></div>
+    </div>
+    <div class="diff-grid" style="max-width: 1000px; margin: 2rem auto 0;">
+      <div class="glass-card diff-card reveal reveal-delay-1">
+        <div class="diff-icon">⚙️</div>
+        <h3>Systems Over Posts</h3>
+        <p>We architect full marketing systems — not one-off content calendars. Every touchpoint is connected and designed to convert.</p>
+      </div>
+      <div class="glass-card diff-card reveal reveal-delay-2">
+        <div class="diff-icon">📊</div>
+        <h3>Data-Driven</h3>
+        <p>Every decision is backed by performance data. We track, test, and optimize continuously so your growth compounds month after month.</p>
+      </div>
+      <div class="glass-card diff-card reveal reveal-delay-3">
+        <div class="diff-icon">🔗</div>
+        <h3>End-to-End Execution</h3>
+        <p>From strategy to content to ads to follow-up — we handle everything. You focus on running your business. We handle your growth.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-inner reveal">
+      <h2 class="headline-lg">Ready to Work With Us?</h2>
+      <p>Choose a plan and let BFA build the growth infrastructure your business deserves.</p>
+      <div class="cta-actions">
+        <button class="btn-gold" onclick="goTo('plans')">View Plans →</button>
+        <button class="btn-outline" onclick="goTo('contact')">Get in Touch</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">BF<span>A</span></div><p>We build, scale, and automate brand growth.</p></div>
+      <div class="footer-col"><h4>Pages</h4><a href="#" onclick="goTo('home');return false;">Home</a><a href="#" onclick="goTo('about');return false;">About</a><a href="#" onclick="goTo('plans');return false;">Plans</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="goTo('contact');return false;">Contact</a><a href="#" onclick="goTo('partnership');return false;">Partner</a></div>
+      <div class="footer-col"><h4>Contact</h4><a href="mailto:hello@brandforgeagency.com">hello@brandforgeagency.com</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 <span>Brand Forge Agency</span>. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     HOW IT WORKS PAGE
+============================================================ -->
+<div id="page-how" class="page">
+  <div class="how-hero">
+    <div class="section-tag">The Process</div>
+    <h1 class="headline-xl reveal">From Zero to<br><em class="text-gold">Growth System</em><br>in 4 Steps</h1>
+    <div class="divider"></div>
+    <p class="hero-sub reveal" style="max-width: 560px;">We've engineered a streamlined onboarding process that gets your growth system activated fast. No complexity. No delay.</p>
+  </div>
+
+  <section class="steps-section">
+    <div class="steps-container">
+      <div class="step-item reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <h3>Choose a Plan</h3>
+        <p>Browse our three growth systems — Foundation, Acquisition, and Revenue — and select the one that fits your current stage and goals.</p>
+      </div>
+      <div class="step-item reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <h3>Submit Your Details</h3>
+        <p>Complete a short onboarding form with your business info, goals, and payment. The whole process takes under 5 minutes.</p>
+      </div>
+      <div class="step-item reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <h3>We Onboard You</h3>
+        <p>Our team reviews your submission and reaches out within 24 hours to conduct a full onboarding call and briefing session.</p>
+      </div>
+      <div class="step-item reveal reveal-delay-4">
+        <div class="step-num">04</div>
+        <h3>We Start Execution</h3>
+        <p>Your growth system is activated and deployed. Content, ads, funnels — everything goes live and we start driving results immediately.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: var(--dark-2);">
+    <div class="center reveal">
+      <div class="section-tag" style="margin: 0 auto 1rem;">What's Included</div>
+      <h2 class="headline-lg">Every System Includes</h2>
+      <div class="divider center"></div>
+    </div>
+    <div class="services-grid" style="max-width: 900px; margin: 3rem auto 0;">
+      <div class="glass-card service-card reveal reveal-delay-1">
+        <div class="service-icon">🚦</div>
+        <h3>Traffic Engine</h3>
+        <p>Paid media setup, audience targeting, content amplification — driving qualified attention to your brand.</p>
+      </div>
+      <div class="glass-card service-card reveal reveal-delay-2">
+        <div class="service-icon">🎬</div>
+        <h3>Content Engine</h3>
+        <p>Consistent, branded content that educates, builds trust, and primes your audience to buy.</p>
+      </div>
+      <div class="glass-card service-card reveal reveal-delay-3">
+        <div class="service-icon">💬</div>
+        <h3>Conversion Engine</h3>
+        <p>DM flows, funnel setups, and lead nurturing systems that turn attention into actual customers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-inner reveal">
+      <h2 class="headline-lg">Ready to Get Started?</h2>
+      <p>Pick your growth system and let's get your brand building momentum today.</p>
+      <div class="cta-actions">
+        <button class="btn-gold" onclick="goTo('plans')">View Plans →</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">BF<span>A</span></div><p>We build, scale, and automate brand growth.</p></div>
+      <div class="footer-col"><h4>Pages</h4><a href="#" onclick="goTo('home');return false;">Home</a><a href="#" onclick="goTo('about');return false;">About</a><a href="#" onclick="goTo('plans');return false;">Plans</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="goTo('contact');return false;">Contact</a><a href="#" onclick="goTo('partnership');return false;">Partner</a></div>
+      <div class="footer-col"><h4>Contact</h4><a href="mailto:hello@brandforgeagency.com">hello@brandforgeagency.com</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 <span>Brand Forge Agency</span>. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     PLANS PAGE
+============================================================ -->
+<div id="page-plans" class="page">
+  <div class="plans-hero">
+    <div class="section-tag" style="margin: 0 auto 1rem;">BFA Growth Systems</div>
+    <h1 class="headline-xl reveal">Choose Your<br><em class="text-gold">Growth System</em></h1>
+    <p class="hero-sub reveal" style="max-width: 560px; margin: 1.5rem auto 0;">Structured marketing systems designed to attract attention, build trust, and convert customers consistently. We don't manage pages — we install systems.</p>
+  </div>
+  <section class="plans-section">
+    <div class="plans-grid">
+
+      <!-- PLAN 1: Foundation -->
+      <div class="plan-card reveal reveal-delay-1">
+        <div class="plan-header">
+          <div class="plan-tier">Foundation Growth System</div>
+          <div class="plan-name">Visibility & Presence</div>
+          <div class="plan-tagline">For businesses that need visibility, structure, and a professional online presence.</div>
+          <div class="plan-price-wrap">
+            <span class="plan-currency">₦</span>
+            <span class="plan-price">200,000</span>
+            <span class="plan-period">/month</span>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="plan-focus">
+            <span class="focus-pill">Visibility</span>
+            <span class="focus-pill">Brand Trust</span>
+            <span class="focus-pill">Online Presence</span>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Traffic Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Meta ads structure setup</div>
+              <div class="plan-feature">Content boosting strategy</div>
+              <div class="plan-feature">Audience targeting research</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Content Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Short-form video content (Reels)</div>
+              <div class="plan-feature">Educational & brand awareness content</div>
+              <div class="plan-feature">Branded creatives</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Conversion Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Bio optimization</div>
+              <div class="plan-feature">Link-in-bio funnel setup</div>
+              <div class="plan-feature">Basic DM flow structure</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">System Execution</div>
+            <div class="plan-features">
+              <div class="plan-feature">Consistent content deployment</div>
+              <div class="plan-feature">Monthly planning</div>
+              <div class="plan-feature">Basic engagement management</div>
+            </div>
+          </div>
+          <div class="plan-bonus">Landing page website included</div>
+          <button class="plan-cta plan-cta-primary" onclick="openCheckout('foundation')">Get Started →</button>
+        </div>
+      </div>
+
+      <!-- PLAN 2: Customer Acquisition (FEATURED) -->
+      <div class="plan-card featured reveal">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-header">
+          <div class="plan-tier">Customer Acquisition System</div>
+          <div class="plan-name">Leads & Authority</div>
+          <div class="plan-tagline">For businesses ready to generate consistent leads and build authority.</div>
+          <div class="plan-price-wrap">
+            <span class="plan-currency">₦</span>
+            <span class="plan-price">350,000</span>
+            <span class="plan-period">/month</span>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="plan-focus">
+            <span class="focus-pill">Lead Generation</span>
+            <span class="focus-pill">Audience Growth</span>
+            <span class="focus-pill">Authority</span>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Traffic Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Ad campaign management</div>
+              <div class="plan-feature">Content amplification</div>
+              <div class="plan-feature">Micro-influencer framework</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Content Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Daily content deployment</div>
+              <div class="plan-feature">Educational & conversion content</div>
+              <div class="plan-feature">Multi-platform distribution</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Conversion Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Full DM management</div>
+              <div class="plan-feature">Lead nurturing</div>
+              <div class="plan-feature">WhatsApp conversion flow</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">System Execution</div>
+            <div class="plan-features">
+              <div class="plan-feature">Content rollout</div>
+              <div class="plan-feature">Engagement strategy</div>
+              <div class="plan-feature">Performance insights</div>
+            </div>
+          </div>
+          <div class="plan-bonus">Professional business website included</div>
+          <button class="plan-cta plan-cta-featured" onclick="openCheckout('acquisition')">Get Started →</button>
+        </div>
+      </div>
+
+      <!-- PLAN 3: Revenue Scaling -->
+      <div class="plan-card reveal reveal-delay-2">
+        <div class="plan-header">
+          <div class="plan-tier">Revenue Scaling System</div>
+          <div class="plan-name">Scale & Convert</div>
+          <div class="plan-tagline">For businesses ready to scale aggressively and drive revenue.</div>
+          <div class="plan-price-wrap">
+            <span class="plan-currency">₦</span>
+            <span class="plan-price">500,000</span>
+            <span class="plan-period">/month</span>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="plan-focus">
+            <span class="focus-pill">Revenue Growth</span>
+            <span class="focus-pill">Lead Conversion</span>
+            <span class="focus-pill">Scaling</span>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Traffic Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Paid ad campaigns</div>
+              <div class="plan-feature">Performance testing</div>
+              <div class="plan-feature">Influencer coordination</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Content Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">High-frequency content</div>
+              <div class="plan-feature">Conversion creatives</div>
+              <div class="plan-feature">Content repurposing</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">Conversion Engine</div>
+            <div class="plan-features">
+              <div class="plan-feature">Full DM system</div>
+              <div class="plan-feature">CRM setup</div>
+              <div class="plan-feature">Follow-up strategy</div>
+            </div>
+          </div>
+          <div class="plan-engine">
+            <div class="engine-title">System Execution</div>
+            <div class="plan-features">
+              <div class="plan-feature">Daily deployment</div>
+              <div class="plan-feature">Advanced engagement</div>
+              <div class="plan-feature">Reporting & optimization</div>
+            </div>
+          </div>
+          <div class="plan-bonus">Conversion-focused website included</div>
+          <button class="plan-cta plan-cta-primary" onclick="openCheckout('revenue')">Get Started →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">BF<span>A</span></div><p>We build, scale, and automate brand growth.</p></div>
+      <div class="footer-col"><h4>Pages</h4><a href="#" onclick="goTo('home');return false;">Home</a><a href="#" onclick="goTo('about');return false;">About</a><a href="#" onclick="goTo('plans');return false;">Plans</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="goTo('contact');return false;">Contact</a><a href="#" onclick="goTo('partnership');return false;">Partner</a></div>
+      <div class="footer-col"><h4>Contact</h4><a href="mailto:hello@brandforgeagency.com">hello@brandforgeagency.com</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 <span>Brand Forge Agency</span>. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     CHECKOUT PAGE
+============================================================ -->
+<div id="page-checkout" class="page">
+  <!-- Success Screen -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">🎉</div>
+    <h2 class="headline-lg">You're In! Welcome<br>to <span class="text-gold">BFA</span></h2>
+    <p>Your payment was successful. Check your email for full onboarding details. Our team will reach out within 24 hours to get your growth system activated.</p>
+    <button class="btn-gold" onclick="goTo('home')">Back to Home</button>
+  </div>
+
+  <div class="checkout-wrap" id="checkoutContent">
+    <div class="checkout-back" onclick="goTo('plans')">← Back to Plans</div>
+    <h1 class="headline-md" style="margin-bottom: 0.5rem;">Complete Your <span class="text-gold">Subscription</span></h1>
+    <p class="text-muted" style="margin-bottom: 3rem;">You're one step away from activating your BFA growth system.</p>
+    <div class="checkout-grid">
+      <!-- Left: Plan Summary -->
+      <div class="checkout-summary">
+        <div class="summary-card">
+          <div class="section-tag" id="summaryTier">Foundation Growth System</div>
+          <div class="summary-plan-name" id="summaryName">Visibility & Presence</div>
+          <div class="summary-price" id="summaryPrice">₦200,000 <span>/month</span></div>
+          <div class="summary-features" id="summaryFeatures"></div>
+          <div class="trust-badge">
+            <span class="lock">🔒</span>
+            <span>Secure checkout powered by Paystack. Your data is protected with 256-bit encryption.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <div class="checkout-form-wrap">
+        <div class="form-title">Your Details</div>
+        <div class="form-sub">Fill in your information to complete onboarding.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="cf-name" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="cf-email" placeholder="john@example.com" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="cf-phone" placeholder="+234 XXX XXX XXXX" required>
+          </div>
+          <div class="form-group">
+            <label>Business Name *</label>
+            <input type="text" id="cf-business" placeholder="Acme Ltd." required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Business Type *</label>
+          <select id="cf-biztype" required>
+            <option value="">Select your industry</option>
+            <option>E-commerce</option>
+            <option>Service Business</option>
+            <option>Retail</option>
+            <option>Healthcare</option>
+            <option>Real Estate</option>
+            <option>Education</option>
+            <option>Food & Beverage</option>
+            <option>Fashion & Beauty</option>
+            <option>Technology</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Goals</label>
+          <textarea id="cf-goals" placeholder="What do you want to achieve with BFA? Describe your main growth goals..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Referral Name or Code <span style="color:var(--white-60);font-weight:400;text-transform:none;">(Optional — if someone referred you)</span></label>
+          <input type="text" id="cf-referral" placeholder="e.g. John Doe or REF-12345">
+        </div>
+
+        <div class="payment-toggle">
+          <h4>Payment Type</h4>
+          <div class="toggle-options">
+            <div class="toggle-option selected" id="toggle-monthly" onclick="selectPayment('monthly')">
+              <div class="radio-visual"></div>
+              <div>
+                <div class="toggle-label-main">Auto-Renew Monthly</div>
+                <div class="toggle-label-sub">Automatically billed each month. Cancel anytime.</div>
+              </div>
+            </div>
+            <div class="toggle-option" id="toggle-onetime" onclick="selectPayment('onetime')">
+              <div class="radio-visual"></div>
+              <div>
+                <div class="toggle-label-main">One-Time Payment</div>
+                <div class="toggle-label-sub">Single payment for this month only.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-pay" onclick="initiatePayment()">
+          <span>🔒</span> Proceed to Secure Payment
+        </button>
+        <p style="text-align:center; font-size:0.78rem; color:var(--white-60); margin-top:0.75rem;">
+          By proceeding you agree to BFA's terms of service
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PARTNERSHIP PAGE
+============================================================ -->
+<div id="page-partnership" class="page">
+  <div class="partner-hero">
+    <div class="section-tag" style="margin: 0 auto 1rem;">Referral Program</div>
+    <h1 class="headline-xl reveal">Partner With BFA<br>and <em class="text-gold">Earn</em></h1>
+    <div class="divider center"></div>
+    <p class="hero-sub reveal" style="max-width: 560px; margin: 0 auto;">Refer businesses to BFA and earn generous rewards for every successful subscription. Build recurring income by connecting brands with proven growth systems.</p>
+  </div>
+
+  <!-- How It Works -->
+  <section>
+    <div class="center reveal">
+      <div class="section-tag" style="margin: 0 auto 1rem;">The Process</div>
+      <h2 class="headline-lg">How It Works</h2>
+      <div class="divider center"></div>
+    </div>
+    <div class="how-partner-grid" style="max-width: 1000px; margin: 0 auto;">
+      <div class="partner-step reveal reveal-delay-1">
+        <div class="partner-step-icon">📝</div>
+        <h3>Register as a Partner</h3>
+        <p>Fill in the form below to become an official BFA partner and receive your unique referral details.</p>
+      </div>
+      <div class="partner-step reveal reveal-delay-2">
+        <div class="partner-step-icon">🤝</div>
+        <h3>Refer a Business</h3>
+        <p>Share BFA with brands in your network. Tell them to mention your name or code when subscribing.</p>
+      </div>
+      <div class="partner-step reveal reveal-delay-3">
+        <div class="partner-step-icon">✅</div>
+        <h3>They Subscribe</h3>
+        <p>When your referral subscribes to any BFA plan for a minimum of 3 months, you qualify for commission.</p>
+      </div>
+      <div class="partner-step reveal reveal-delay-4">
+        <div class="partner-step-icon">💰</div>
+        <h3>You Earn 20%</h3>
+        <p>Receive 20% commission based on the plan value. Paid out once the 3-month minimum is confirmed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commission Table -->
+  <section style="background: var(--dark-2);">
+    <div class="center reveal">
+      <div class="section-tag" style="margin: 0 auto 1rem;">Earnings</div>
+      <h2 class="headline-lg">Commission Structure</h2>
+      <div class="divider center"></div>
+      <p style="color: var(--white-60); max-width: 560px; margin: 0 auto 3rem;">Partners earn 20% commission on the total plan value when a referred client subscribes for 3 months or more.</p>
+    </div>
+    <div class="commission-table-wrap" style="max-width: 900px; margin: 0 auto;">
+      <table class="commission-table">
+        <thead>
+          <tr>
+            <th>Growth System</th>
+            <th>Monthly Value</th>
+            <th>3-Month Value</th>
+            <th>Your Commission (20%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Foundation Growth System</td>
+            <td>₦200,000</td>
+            <td>₦600,000</td>
+            <td>₦120,000</td>
+          </tr>
+          <tr>
+            <td>Customer Acquisition System</td>
+            <td>₦350,000</td>
+            <td>₦1,050,000</td>
+            <td>₦210,000</td>
+          </tr>
+          <tr>
+            <td>Revenue Scaling System</td>
+            <td>₦500,000</td>
+            <td>₦1,500,000</td>
+            <td>₦300,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Example -->
+  <section>
+    <div class="center reveal" style="margin-bottom: 2rem;">
+      <div class="section-tag" style="margin: 0 auto 1rem;">Example</div>
+      <h2 class="headline-lg">See It in Action</h2>
+    </div>
+    <div class="example-box reveal">
+      <div class="quote-mark">"</div>
+      <p>If you refer a client who subscribes to the <strong>Revenue Scaling System</strong> for 3 months, the total plan value is <strong>₦1,500,000</strong> — and you earn <strong>₦300,000 in commission</strong>. That's the power of BFA's Partner Program.</p>
+    </div>
+  </section>
+
+  <!-- Partner Form -->
+  <section style="background: var(--dark-2);">
+    <div class="center reveal" style="margin-bottom: 3rem;">
+      <div class="section-tag" style="margin: 0 auto 1rem;">Join Now</div>
+      <h2 class="headline-lg">Become a Partner</h2>
+      <div class="divider center"></div>
+      <p style="color: var(--white-60); max-width: 480px; margin: 0 auto;">Register below and we'll send you your referral details and onboarding guide within 24 hours.</p>
+    </div>
+    <div class="partner-form-wrap reveal" id="partnerFormWrap">
+      <div id="partnerFormInner">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="pf-name" placeholder="Your full name" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="pf-email" placeholder="your@email.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="pf-phone" placeholder="+234 XXX XXX XXXX" required>
+        </div>
+        <div class="form-group">
+          <label>How will you promote BFA? <span style="color:var(--white-60);font-weight:400;text-transform:none;">(Optional)</span></label>
+          <textarea id="pf-promo" placeholder="e.g. Through my network, social media, business contacts..."></textarea>
+        </div>
+        <button class="btn-gold" style="width:100%; justify-content:center; padding: 1rem;" onclick="submitPartnerForm()">
+          Register as Partner →
+        </button>
+      </div>
+      <div id="partnerSuccess" style="display:none; text-align:center; padding: 2rem 0;">
+        <div style="font-size:3rem; margin-bottom:1rem;">🎉</div>
+        <h3 style="font-size:1.3rem; margin-bottom:0.75rem;">Welcome, Partner!</h3>
+        <p style="color:var(--white-60); line-height:1.7;">We'll be in touch shortly with your referral code and onboarding details. Check your email inbox.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">BF<span>A</span></div><p>We build, scale, and automate brand growth.</p></div>
+      <div class="footer-col"><h4>Pages</h4><a href="#" onclick="goTo('home');return false;">Home</a><a href="#" onclick="goTo('about');return false;">About</a><a href="#" onclick="goTo('plans');return false;">Plans</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="goTo('contact');return false;">Contact</a><a href="#" onclick="goTo('partnership');return false;">Partner</a></div>
+      <div class="footer-col"><h4>Contact</h4><a href="mailto:hello@brandforgeagency.com">hello@brandforgeagency.com</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 <span>Brand Forge Agency</span>. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     CONTACT PAGE
+============================================================ -->
+<div id="page-contact" class="page">
+  <div class="contact-hero">
+    <div class="section-tag">Get In Touch</div>
+    <h1 class="headline-xl reveal">Let's <em class="text-gold">Talk</em></h1>
+    <div class="divider"></div>
+    <p class="hero-sub reveal" style="max-width: 480px;">Have questions about BFA's growth systems? We'd love to hear from you. Reach out and we'll get back to you within 24 hours.</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <h3>Contact Information</h3>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-item-label">Email</div>
+          <div class="contact-item-value">hello@brandforgeagency.com</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-item-label">Phone</div>
+          <div class="contact-item-value">+234 XXX XXX XXXX</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-item-label">Location</div>
+          <div class="contact-item-value">Lagos, Nigeria</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-item-label">Response Time</div>
+          <div class="contact-item-value">Within 24 hours</div>
+        </div>
+      </div>
+      <div class="social-row">
+        <div class="social-btn" title="Instagram">📸</div>
+        <div class="social-btn" title="Twitter/X">🐦</div>
+        <div class="social-btn" title="LinkedIn">💼</div>
+        <div class="social-btn" title="WhatsApp">💬</div>
+      </div>
+    </div>
+    <div class="contact-form-card reveal reveal-delay-1">
+      <div class="form-title">Send a Message</div>
+      <div class="form-sub">Fill the form and we'll get back to you.</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="cnt-name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cnt-email" placeholder="your@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="cnt-subject" placeholder="What's this about?">
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea id="cnt-message" style="min-height: 140px;" placeholder="Tell us what you need..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%; justify-content:center; margin-top:0.5rem;" onclick="submitContact()">
+        Send Message →
+      </button>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">BF<span>A</span></div><p>We build, scale, and automate brand growth.</p></div>
+      <div class="footer-col"><h4>Pages</h4><a href="#" onclick="goTo('home');return false;">Home</a><a href="#" onclick="goTo('about');return false;">About</a><a href="#" onclick="goTo('plans');return false;">Plans</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="goTo('contact');return false;">Contact</a><a href="#" onclick="goTo('partnership');return false;">Partner</a></div>
+      <div class="footer-col"><h4>Contact</h4><a href="mailto:hello@brandforgeagency.com">hello@brandforgeagency.com</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 <span>Brand Forge Agency</span>. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+// ============================================================
+// CONFIG — Replace with your actual keys
+// ============================================================
+const CONFIG = {
+  PAYSTACK_PUBLIC_KEY: 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE',
+  EMAILJS_SERVICE_ID: 'YOUR_EMAILJS_SERVICE_ID',
+  EMAILJS_TEMPLATE_CLIENT: 'YOUR_EMAILJS_CLIENT_TEMPLATE_ID',
+  EMAILJS_TEMPLATE_ADMIN: 'YOUR_EMAILJS_ADMIN_TEMPLATE_ID',
+  EMAILJS_PUBLIC_KEY: 'YOUR_EMAILJS_PUBLIC_KEY',
+  ADMIN_EMAIL: 'hello@brandforgeagency.com'
+};
+
+// ============================================================
+// PLAN DATA
+// ============================================================
+const PLANS = {
+  foundation: {
+    tier: 'Foundation Growth System',
+    name: 'Visibility & Presence',
+    price: 200000,
+    priceDisplay: '₦200,000',
+    tagline: 'For businesses that need visibility, structure, and a professional online presence.',
+    engines: {
+      'Traffic Engine': ['Meta ads structure setup', 'Content boosting strategy', 'Audience targeting research'],
+      'Content Engine': ['Short-form video content (Reels)', 'Educational & brand awareness content', 'Branded creatives'],
+      'Conversion Engine': ['Bio optimization', 'Link-in-bio funnel setup', 'Basic DM flow structure'],
+      'System Execution': ['Consistent content deployment', 'Monthly planning', 'Basic engagement management']
+    },
+    bonus: 'Landing page website included'
+  },
+  acquisition: {
+    tier: 'Customer Acquisition System',
+    name: 'Leads & Authority',
+    price: 350000,
+    priceDisplay: '₦350,000',
+    tagline: 'For businesses ready to generate consistent leads and build authority.',
+    engines: {
+      'Traffic Engine': ['Ad campaign management', 'Content amplification', 'Micro-influencer framework'],
+      'Content Engine': ['Daily content deployment', 'Educational & conversion content', 'Multi-platform distribution'],
+      'Conversion Engine': ['Full DM management', 'Lead nurturing', 'WhatsApp conversion flow'],
+      'System Execution': ['Content rollout', 'Engagement strategy', 'Performance insights']
+    },
+    bonus: 'Professional business website included'
+  },
+  revenue: {
+    tier: 'Revenue Scaling System',
+    name: 'Scale & Convert',
+    price: 500000,
+    priceDisplay: '₦500,000',
+    tagline: 'For businesses ready to scale aggressively and drive revenue.',
+    engines: {
+      'Traffic Engine': ['Paid ad campaigns', 'Performance testing', 'Influencer coordination'],
+      'Content Engine': ['High-frequency content', 'Conversion creatives', 'Content repurposing'],
+      'Conversion Engine': ['Full DM system', 'CRM setup', 'Follow-up strategy'],
+      'System Execution': ['Daily deployment', 'Advanced engagement', 'Reporting & optimization']
+    },
+    bonus: 'Conversion-focused website included'
+  }
+};
+
+let currentPlan = null;
+let paymentType = 'monthly';
+
+// ============================================================
+// ROUTING
+// ============================================================
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  // Update nav active state
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active-link', a.dataset.page === page);
+  });
+  // Init reveal for new page
+  setTimeout(initReveal, 100);
+  // Init counters on home
+  if (page === 'home') setTimeout(initCounters, 300);
+}
+
+// ============================================================
+// MOBILE MENU
+// ============================================================
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ============================================================
+// NAVBAR SCROLL
+// ============================================================
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ============================================================
+// CUSTOM CURSOR
+// ============================================================
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  dot.style.left = mouseX + 'px';
+  dot.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('button, a, .plan-card, .glass-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    dot.style.width = '12px'; dot.style.height = '12px';
+    ring.style.width = '52px'; ring.style.height = '52px';
+    ring.style.borderColor = 'rgba(201,168,76,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    dot.style.width = '8px'; dot.style.height = '8px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(201,168,76,0.5)';
+  });
+});
+
+// ============================================================
+// SCROLL REVEAL
+// ============================================================
+function initReveal() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.page.active .reveal').forEach(el => {
+    observer.observe(el);
+    // Trigger immediately if in viewport
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) el.classList.add('visible');
+  });
+}
+
+// ============================================================
+// COUNTER ANIMATION
+// ============================================================
+function initCounters() {
+  document.querySelectorAll('.page.active .counter').forEach(counter => {
+    const target = +counter.dataset.target;
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      counter.textContent = Math.floor(current);
+      if (current >= target) clearInterval(timer);
+    }, 16);
+  });
+}
+
+// ============================================================
+// CHECKOUT
+// ============================================================
+function openCheckout(planKey) {
+  currentPlan = PLANS[planKey];
+  // Populate summary
+  document.getElementById('summaryTier').textContent = currentPlan.tier;
+  document.getElementById('summaryName').textContent = currentPlan.name;
+  document.getElementById('summaryPrice').innerHTML = currentPlan.priceDisplay + ' <span>/month</span>';
+
+  // Build features list
+  let featuresHTML = '';
+  for (const [engine, features] of Object.entries(currentPlan.engines)) {
+    featuresHTML += `<div class="summary-engine-title">${engine}</div>`;
+    features.forEach(f => {
+      featuresHTML += `<div class="summary-feature">${f}</div>`;
+    });
+  }
+  featuresHTML += `<div style="margin-top:1rem; padding: 0.75rem 1rem; background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.2); border-radius: 8px; font-size:0.87rem; color: var(--gold-light);">🎁 ${currentPlan.bonus}</div>`;
+  document.getElementById('summaryFeatures').innerHTML = featuresHTML;
+
+  // Reset form
+  document.getElementById('checkoutContent').style.display = '';
+  document.getElementById('successScreen').classList.remove('show');
+
+  goTo('checkout');
+}
+
+function selectPayment(type) {
+  paymentType = type;
+  document.querySelectorAll('.toggle-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById('toggle-' + type).classList.add('selected');
+}
+
+function initiatePayment() {
+  const name = document.getElementById('cf-name').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const phone = document.getElementById('cf-phone').value.trim();
+  const business = document.getElementById('cf-business').value.trim();
+  const biztype = document.getElementById('cf-biztype').value;
+  const goals = document.getElementById('cf-goals').value.trim();
+  const referral = document.getElementById('cf-referral').value.trim();
+
+  if (!name || !email || !phone || !business || !biztype) {
+    showToast('Please fill in all required fields.', 'error');
+    return;
+  }
+  if (!validateEmail(email)) {
+    showToast('Please enter a valid email address.', 'error');
+    return;
+  }
+
+  const handler = PaystackPop.setup({
+    key: CONFIG.PAYSTACK_PUBLIC_KEY,
+    email: email,
+    amount: currentPlan.price * 100,
+    currency: 'NGN',
+    ref: 'BFA_' + Date.now(),
+    metadata: {
+      custom_fields: [
+        { display_name: 'Plan', variable_name: 'plan', value: currentPlan.tier },
+        { display_name: 'Business Name', variable_name: 'business', value: business },
+        { display_name: 'Phone', variable_name: 'phone', value: phone },
+        { display_name: 'Business Type', variable_name: 'biztype', value: biztype },
+        { display_name: 'Goals', variable_name: 'goals', value: goals },
+        { display_name: 'Referral', variable_name: 'referral', value: referral || 'None' },
+        { display_name: 'Payment Type', variable_name: 'payment_type', value: paymentType }
+      ]
+    },
+    callback: function(response) {
+      onPaymentSuccess({ name, email, phone, business, biztype, goals, referral, ref: response.reference });
+    },
+    onClose: function() {
+      showToast('Payment window closed. Your details are saved.', 'error');
+    }
+  });
+  handler.openIframe();
+}
+
+function onPaymentSuccess(data) {
+  // Hide form, show success
+  document.getElementById('checkoutContent').style.display = 'none';
+  document.getElementById('successScreen').classList.add('show');
+  showToast('Payment successful! Welcome to BFA 🎉', 'success');
+
+  // Send emails via EmailJS
+  try {
+    emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
+
+    // Client confirmation email
+    emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_CLIENT, {
+      to_name: data.name,
+      to_email: data.email,
+      plan_name: currentPlan.tier,
+      plan_price: currentPlan.priceDisplay,
+      business_name: data.business,
+      payment_ref: data.ref,
+      next_steps: 'Our team will contact you within 24 hours to begin your onboarding call.',
+      contact_email: CONFIG.ADMIN_EMAIL
+    });
+
+    // Admin notification
+    emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ADMIN, {
+      to_email: CONFIG.ADMIN_EMAIL,
+      client_name: data.name,
+      client_email: data.email,
+      client_phone: data.phone,
+      business_name: data.business,
+      business_type: data.biztype,
+      goals: data.goals || 'Not specified',
+      referral: data.referral || 'None',
+      plan_name: currentPlan.tier,
+      plan_price: currentPlan.priceDisplay,
+      payment_type: paymentType,
+      payment_ref: data.ref
+    });
+  } catch(e) {
+    console.log('EmailJS not configured yet:', e);
+  }
+}
+
+// ============================================================
+// PARTNER FORM
+// ============================================================
+function submitPartnerForm() {
+  const name = document.getElementById('pf-name').value.trim();
+  const email = document.getElementById('pf-email').value.trim();
+  const phone = document.getElementById('pf-phone').value.trim();
+  const promo = document.getElementById('pf-promo').value.trim();
+
+  if (!name || !email || !phone) {
+    showToast('Please fill in all required fields.', 'error');
+    return;
+  }
+  if (!validateEmail(email)) {
+    showToast('Please enter a valid email address.', 'error');
+    return;
+  }
+
+  // Store partner (in production, send to backend/EmailJS)
+  const partnerData = { name, email, phone, promo, type: 'Partner', timestamp: new Date().toISOString() };
+  console.log('New Partner Registration:', partnerData);
+
+  try {
+    emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
+    emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ADMIN, {
+      to_email: CONFIG.ADMIN_EMAIL,
+      client_name: name + ' (PARTNER REGISTRATION)',
+      client_email: email,
+      client_phone: phone,
+      business_name: 'N/A',
+      business_type: 'Partner',
+      goals: promo || 'Not specified',
+      referral: 'N/A',
+      plan_name: 'Partner Program',
+      plan_price: 'N/A',
+      payment_type: 'N/A',
+      payment_ref: 'PARTNER_' + Date.now()
+    });
+  } catch(e) {
+    console.log('EmailJS not configured:', e);
+  }
+
+  document.getElementById('partnerFormInner').style.display = 'none';
+  document.getElementById('partnerSuccess').style.display = 'block';
+  showToast('Welcome, Partner! Check your email shortly. 🎉', 'success');
+}
+
+// ============================================================
+// CONTACT FORM
+// ============================================================
+function submitContact() {
+  const name = document.getElementById('cnt-name').value.trim();
+  const email = document.getElementById('cnt-email').value.trim();
+  const subject = document.getElementById('cnt-subject').value.trim();
+  const message = document.getElementById('cnt-message').value.trim();
+
+  if (!name || !email || !message) {
+    showToast('Please fill in name, email, and message.', 'error');
+    return;
+  }
+
+  console.log('Contact form:', { name, email, subject, message });
+  showToast('Message sent! We\'ll reply within 24 hours.', 'success');
+  document.getElementById('cnt-name').value = '';
+  document.getElementById('cnt-email').value = '';
+  document.getElementById('cnt-subject').value = '';
+  document.getElementById('cnt-message').value = '';
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const text = document.getElementById('toast-msg');
+  toast.className = 'toast ' + type;
+  icon.textContent = type === 'success' ? '✓' : '⚠';
+  text.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initReveal();
+  initCounters();
+  // Parallax on hero shapes
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    document.querySelectorAll('.shape').forEach((shape, i) => {
+      const speed = 0.1 + i * 0.05;
+      shape.style.transform = `translateY(${scrolled * speed}px)`;
+    });
+  });
+});
+</script>
+</body>
+</html>
